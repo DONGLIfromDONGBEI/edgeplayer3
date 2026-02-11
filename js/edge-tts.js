@@ -38,20 +38,30 @@ export class EdgeTTS {
             
             const data = await response.json();
             
-            // 获取音频 URL
-            let audioUrl = data.audio_url;
-            if (!audioUrl.startsWith('http')) {
-                // 如果是相对路径，拼接完整的 URL
-                const baseUrl = this.apiEndpoint.substring(0, this.apiEndpoint.lastIndexOf('/api/'));
-                audioUrl = `${baseUrl}${audioUrl}`;
+            // 处理 Base64 音频
+            let audioBlob;
+            if (data.audio_base64) {
+                const binaryString = window.atob(data.audio_base64);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                audioBlob = new Blob([bytes], { type: 'audio/mpeg' });
+                console.log('成功解码 Base64 音频');
+            } else if (data.audio_url) {
+                // 兼容旧逻辑
+                let audioUrl = data.audio_url;
+                if (!audioUrl.startsWith('http')) {
+                    const baseUrl = this.apiEndpoint.substring(0, this.apiEndpoint.lastIndexOf('/api/'));
+                    audioUrl = `${baseUrl}${audioUrl}`;
+                }
+                const audioResponse = await fetch(audioUrl);
+                audioBlob = await audioResponse.blob();
+            } else {
+                throw new Error('API 未返回音频数据');
             }
             
-            console.log('获取到音频 URL:', audioUrl);
-            console.log('获取到字幕内容:', data.subtitles.substring(0, 100) + '...');
-            
-            // 下载音频数据
-            const audioResponse = await fetch(audioUrl);
-            const audioBlob = await audioResponse.blob();
+            console.log('获取到字幕内容:', data.subtitles.substring(0, 50) + '...');
             
             // 计算音频时长
             const duration = await this.getAudioDuration(audioBlob);
