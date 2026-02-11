@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdgePlayer3 - 语言学习播放器</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 EdgePlayer3</h1>
+            <p class="subtitle">语言学习播放器</p>
+        </header>
+
+        <main>
+            <!-- 文本输入区域 -->
+            <section class="input-section">
+                <label for="text-input">输入英文文字：</label>
+                <textarea 
+                    id="text-input" 
+                    placeholder="请输入要转换为音频的英文文字..."
+                    rows="6"
+                ></textarea>
+                <div class="button-group">
+                    <button id="generate-btn" class="btn btn-primary">
+                        <span class="btn-icon">🎤</span>
+                        生成音频
+                    </button>
+                    <button id="clear-btn" class="btn btn-secondary">
+                        <span class="btn-icon">🗑️</span>
+                        清空
+                    </button>
+                </div>
+                <div id="status" class="status-message"></div>
+            </section>
+
+            <!-- 播放器区域 -->
+            <section class="player-section" id="player-section" style="display: none;">
+                <div class="audio-player">
+                    <audio id="audio-player" controls></audio>
+                    <div class="player-controls">
+                        <button id="play-pause-btn" class="btn btn-icon">
+                            <span>▶️</span>
+                        </button>
+                        <button id="prev-sentence-btn" class="btn btn-icon" title="上一句">
+                            ⏮️
+                        </button>
+                        <button id="next-sentence-btn" class="btn btn-icon" title="下一句">
+                            ⏭️
+                        </button>
+                        <button id="loop-sentence-btn" class="btn btn-icon" title="循环当前句">
+                            🔁
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 字幕显示区域 -->
+            <section class="subtitle-section" id="subtitle-section" style="display: none;">
+                <h2>字幕</h2>
+                <div id="subtitle-container" class="subtitle-container">
+                    <!-- 字幕将动态插入这里 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 加载 edge-tts -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        #log {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>EdgePlayer3 基础结构测试</h1>
+    
+    <div class="test-section">
+        <h2>1. 测试模块加载</h2>
+        <button onclick="testModuleLoad()">测试模块加载</button>
+        <div id="module-test"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 测试 Edge TTS API</h2>
+        <input type="text" id="test-text" value="Hello, this is a test." style="width: 300px; padding: 5px;">
+        <button onclick="testEdgeTTS()">测试生成音频</button>
+        <div id="tts-test"></div>
+        <audio id="test-audio" controls style="margin-top: 10px;"></audio>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. 测试断句功能</h2>
+        <textarea id="test-sentence" rows="3" style="width: 100%;">This is the first sentence. This is the second sentence! And this is the third one?</textarea>
+        <button onclick="testSentenceSplit()">测试断句</button>
+        <div id="sentence-test"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>日志</h2>
+        <div id="log"></div>
+    </div>
+
+    <script type="module">
+        import { EdgeTTS } from './js/edge-tts.js';
+        import { SubtitleGenerator } from './js/subtitle.js';
+        
+        window.edgeTTS = new EdgeTTS();
+        window.subtitleGenerator = new SubtitleGenerator();
+        
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `[${time}] ${message}<br>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+        
+        window.testModuleLoad = function() {
+            log('✓ 模块加载成功');
+            document.getElementById('module-test').innerHTML = '<p style="color: green;">✓ 所有模块已成功加载</p>';
+        };
+        
+        window.testEdgeTTS = async function() {
+            const text = document.getElementById('test-text').value;
+            const testDiv = document.getElementById('tts-test');
+            const audio = document.getElementById('test-audio');
+            
+            testDiv.innerHTML = '<p>正在生成音频...</p>';
+            log(`开始测试 Edge TTS，文本: "${text}"`);
+            
+            try {
+                const result = await window.edgeTTS.generateAudio(text);
+                log(`✓ 音频生成成功，时长: ${result.duration.toFixed(2)} 秒`);
+                audio.src = URL.createObjectURL(result.blob);
+                testDiv.innerHTML = `<p style="color: green;">✓ 音频生成成功！时长: ${result.duration.toFixed(2)} 秒</p>`;
+            } catch (error) {
+                log(`✗ 音频生成失败: ${error.message}`);
+                testDiv.innerHTML = `<p style="color: red;">✗ 生成失败: ${error.message}</p>`;
+            }
+        };
+        
+        window.testSentenceSplit = async function() {
+            const text = document.getElementById('test-sentence').value;
+            const testDiv = document.getElementById('sentence-test');
+            
+            log(`测试断句，文本: "${text}"`);
+            
+            try {
+                // 模拟音频时长（假设每分钟150个单词）
+                const wordCount = text.split(/\s+/).length;
+                const estimatedDuration = (wordCount / 150) * 60;
+                
+                const subtitles = await window.subtitleGenerator.generateSubtitles(text, estimatedDuration);
+                log(`✓ 断句成功，共 ${subtitles.length} 句`);
+                
+                let html = `<p style="color: green;">✓ 断句成功，共 ${subtitles.length} 句：</p><ul>`;
+                subtitles.forEach((sub, i) => {
+                    html += `<li>[${sub.start.toFixed(2)}s - ${sub.end.toFixed(2)}s] ${sub.text}</li>`;
+                });
+                html += '</ul>';
+                testDiv.innerHTML = html;
+            } catch (error) {
+                log(`✗ 断句失败: ${error.message}`);
+                testDiv.innerHTML = `<p style="color: red;">✗ 断句失败: ${error.message}</p>`;
+            }
+        };
+        
+        log('测试页面已加载');
+    </script>
+</body>
+</html>
